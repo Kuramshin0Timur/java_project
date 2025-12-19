@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Поиск книг</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+
+    <header>
+        <a th:href="@{/}">BookSearch</a>
+    </header>
+
+    <main class="container">
+
+        <h1>Поиск книг</h1>
+
+        <form th:action="@{/search}" method="get">
+            <input type="text" name="q" placeholder="Название, автор, текст" th:value="${q}">
+            <button type="submit">Найти</button>
+        </form>
+
+        <!-- НЕТ ЗАПРОСА -->
+        <div th:if="${q == null or q.isBlank()}">
+            <p class="muted">Введите запрос для поиска.</p>
+        </div>
+
+        <!-- ЕСТЬ ЗАПРОС -->
+        <div th:if="${q != null and !q.isBlank()}">
+
+            <p class="muted">
+                Результаты по запросу: <strong th:text="${q}"></strong>
+            </p>
+
+            <!-- НИЧЕГО НЕ НАЙДЕНО -->
+            <div th:if="${books == null or books.isEmpty()}">
+                <p class="muted">Ничего не найдено.</p>
+            </div>
+
+            <!-- РЕЗУЛЬТАТЫ -->
+            <div class="grid" th:if="${books != null and !books.isEmpty()}">
+                <div class="book-card" th:each="book : ${books}">
+                    <h3 th:text="${book.title}">Название</h3>
+                    <div class="muted" th:text="${book.author}">Автор</div>
+
+                    <div style="margin-top:8px">
+                        <a th:href="@{/book/{slug}(slug=${book.slug})}">О книге</a>
+                        |
+                        <a th:href="@{/reader/{slug}(slug=${book.slug})}">Читать</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПАГИНАЦИЯ -->
+            <div th:if="${totalPages != null and totalPages > 1}" class="pagination">
+                <a th:if="${currentPage > 1}" th:href="@{/search(q=${q},page=${currentPage-1})}">
+                    ← Назад
+                </a>
+
+                <span>
+                    Страница <span th:text="${currentPage}"></span>
+                    из <span th:text="${totalPages}"></span>
+                </span>
+
+                <a th:if="${currentPage < totalPages}" th:href="@{/search(q=${q},page=${currentPage+1})}">
+                    Вперёд →
+                </a>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

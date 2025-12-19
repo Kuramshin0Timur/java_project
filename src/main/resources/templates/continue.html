@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title ?: 'BookSearch Engine'}">BookSearch Engine</title>
+    <link rel="canonical" th:if="${canonicalUrl}" th:href="${canonicalUrl}" />
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="logo" th:href="@{/}">BookSearch</a>
+
+            <div class="search-box">
+                <form th:action="@{/search}" method="get" autocomplete="off">
+                    <input type="text" name="q" placeholder="Поиск книг..." th:value="${param.q}">
+                    <button type="submit" class="btn">Поиск</button>
+                </form>
+                <div id="search-suggestions" class="suggestions" style="display:none"></div>
+            </div>
+
+            <nav class="nav-links">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/search}">Все книги</a>
+
+                <a th:href="@{/reader/continue}" sec:authorize="isAuthenticated()">Продолжить</a>
+                <a th:href="@{/upload}" sec:authorize="isAuthenticated()">Загрузка</a>
+
+                <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')">Админ</a>
+
+                <span class="user-box" sec:authorize="isAuthenticated()">
+                    <span class="muted">Пользователь:</span>
+                    <strong sec:authentication="name">user</strong>
+                    <a class="link" th:href="@{/logout}">Выйти</a>
+                </span>
+
+                <span sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}">Войти</a>
+                    <a th:href="@{/register}">Регистрация</a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div class="card">
+            <h1>Продолжить чтение</h1>
+            <p class="muted">Ваши последние книги с сохранённым прогрессом.</p>
+
+            <div class="grid" th:if="${recentBooks != null && !recentBooks.isEmpty()}">
+                <div class="book-card" th:each="rp : ${recentBooks}">
+                    <div class="book-card-title" th:text="${rp.book.title}">Название</div>
+                    <div class="muted" th:text="${rp.book.author}">Автор</div>
+
+                    <div class="book-card-meta">
+                        <span class="tag" th:text="${#numbers.formatDecimal(rp.percentage,1,1)} + '%'">0%</span>
+                        <span class="tag" th:text="'Стр. ' + ${rp.currentPage}">Стр.</span>
+                    </div>
+
+                    <div class="book-card-actions">
+                        <a class="btn"
+                            th:href="@{/reader/{slug}(slug=${rp.book.slug},page=${rp.currentPage})}">Продолжить</a>
+                        <a class="btn btn-secondary" th:href="@{/book/{slug}(slug=${rp.book.slug})}">О книге</a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${recentBooks == null || recentBooks.isEmpty()}" class="muted">
+                Нет сохранённого прогресса. Начните читать любую книгу.
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            BookSearch Engine © 2025
+        </div>
+    </footer>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+
+</html>

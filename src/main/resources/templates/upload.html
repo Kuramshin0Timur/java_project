@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title ?: 'BookSearch Engine'}">BookSearch Engine</title>
+    <link rel="canonical" th:if="${canonicalUrl}" th:href="${canonicalUrl}" />
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="logo" th:href="@{/}">BookSearch</a>
+
+            <div class="search-box">
+                <form th:action="@{/search}" method="get" autocomplete="off">
+                    <input type="text" name="q" placeholder="Поиск книг..." th:value="${param.q}">
+                    <button type="submit" class="btn">Поиск</button>
+                </form>
+                <div id="search-suggestions" class="suggestions" style="display:none"></div>
+            </div>
+
+            <nav class="nav-links">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/search}">Все книги</a>
+
+                <a th:href="@{/reader/continue}" sec:authorize="isAuthenticated()">Продолжить</a>
+                <a th:href="@{/upload}" sec:authorize="isAuthenticated()">Загрузка</a>
+
+                <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')">Админ</a>
+
+                <span class="user-box" sec:authorize="isAuthenticated()">
+                    <span class="muted">Пользователь:</span>
+                    <strong sec:authentication="name">user</strong>
+                    <a class="link" th:href="@{/logout}">Выйти</a>
+                </span>
+
+                <span sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}">Войти</a>
+                    <a th:href="@{/register}">Регистрация</a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div class="card">
+            <h1>Загрузка книги</h1>
+            <p class="muted">Поддерживаются форматы EPUB и FB2.</p>
+
+            <div class="alert alert-error" th:if="${error}">
+                <span th:text="${error}">Ошибка</span>
+            </div>
+
+            <form th:action="@{/upload}" method="post" enctype="multipart/form-data" class="form">
+                <label>
+                    <span>Файл книги</span>
+                    <input type="file" name="file" accept=".epub,.fb2" required>
+                </label>
+
+                <button type="submit" class="btn">Загрузить</button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            BookSearch Engine © 2025
+        </div>
+    </footer>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+
+</html>

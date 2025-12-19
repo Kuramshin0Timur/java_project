@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Библиотека</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+
+    <header>
+        <a th:href="@{/}">BookSearch</a>
+        <a th:href="@{/search}">Поиск</a>
+    </header>
+
+    <main class="container">
+
+        <h1>Библиотека</h1>
+
+        <div th:if="${books == null or books.isEmpty()}">
+            <p class="muted">Книг пока нет.</p>
+        </div>
+
+        <div class="grid" th:if="${books != null and !books.isEmpty()}">
+            <div class="book-card" th:each="book : ${books}">
+                <h3 th:text="${book.title}">Название</h3>
+                <div class="muted" th:text="${book.author}">Автор</div>
+
+                <div style="margin-top:8px">
+                    <a th:href="@{/book/{slug}(slug=${book.slug})}">О книге</a>
+                    |
+                    <a th:href="@{/reader/{slug}(slug=${book.slug})}">Читать</a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+
+</html>
