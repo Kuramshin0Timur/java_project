@@ -24,13 +24,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     List<Book> findByIsPublicTrueOrderByUploadedAtDesc();
 
-    /**
-     * Полнотекстовый поиск на стороне PostgreSQL.
-     * Используется конфигурация "simple" (универсальная, без привязки к языку).
-     *
-     * Примечание: для производительности рекомендуется (опционально) создать индекс на выражение
-     * to_tsvector('simple', ...). См. SearchIndexInitializer.
-     */
+
     @Query(value = "SELECT * FROM books " +
             "WHERE to_tsvector('simple', coalesce(title,'') || ' ' || coalesce(author,'') || ' ' || coalesce(content,'')) " +
             "@@ plainto_tsquery('simple', :q) " +
